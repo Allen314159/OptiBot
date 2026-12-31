@@ -1,0 +1,14 @@
+services:
+  - type: cron
+    name: kb-sync-bot-daily
+    runtime: docker
+    schedule: "0 2 * * *"
+    dockerfilePath: ./Dockerfile
+    dockerCommand: python main.py
+    envVars:
+      - key: API_KEY
+        sync: false
+      - key: VECTOR_STORE_NAME
+        value: optibot-knowledge-base
+      - key: MAX_ARTICLES
+        value: "50"

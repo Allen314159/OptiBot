@@ -1,0 +1,14 @@
+{
+  "run_at": "2026-12-31T07:50:45.516652+00:00",
+  "provider": "dry_run",
+  "store_id": "dry-run:optibot-knowledge-base",
+  "assistant_id": null,
+  "scraped_count": 54,
+  "added": 0,
+  "updated": 0,
+  "skipped": 54,
+  "files_embedded": 0,
+  "chunks_embedded": 0,
+  "articles_dir": "articles",
+  "state_file": "data\\manifest.json"
+}

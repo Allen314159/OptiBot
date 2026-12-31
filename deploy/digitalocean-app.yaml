@@ -1,0 +1,24 @@
+name: kb-sync-bot
+jobs:
+  - name: daily-kb-sync
+    github:
+      repo: YOUR_GITHUB_USER/YOUR_CRYPTIC_REPO_NAME
+      branch: main
+      deploy_on_push: true
+    dockerfile_path: Dockerfile
+    run_command: python main.py
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    schedule:
+      cron: "0 2 * * *"
+      time_zone: UTC
+    envs:
+      - key: API_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: VECTOR_STORE_NAME
+        scope: RUN_TIME
+        value: optibot-knowledge-base
+      - key: MAX_ARTICLES
+        scope: RUN_TIME
+        value: "50"
