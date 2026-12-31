@@ -54,7 +54,7 @@ ruff check .
 ## Daily Job Logs & Deployment
 
 - **GitHub Actions**: [`.github/workflows/daily-sync.yml`](.github/workflows/daily-sync.yml) runs daily at `02:00 UTC`, caches `data/manifest.json`, and uploads `data/last_run.json` + `data/sync.log` as run artifacts.
-  - Logs link: `https://github.com/<owner>/<cryptic-repo>/actions/workflows/daily-sync.yml` *(update after pushing)*
+  - Logs link: `https://github.com/Allen314159/OptiBot/actions/workflows/daily-sync.yml` 
 - **Cloud Cron Specs**: Ready configs in [`deploy/digitalocean-app.yaml`](deploy/digitalocean-app.yaml), [`deploy/render.yaml`](deploy/render.yaml), and [`deploy/railway.json`](deploy/railway.json).
 - **Latest local run summary**: [`data/last_run.json`](data/last_run.json).
 
