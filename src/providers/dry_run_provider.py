@@ -65,7 +65,7 @@ class DryRunProvider(VectorStoreProvider):
             model="dry-run",
             question=question,
             text=(
-                "Dry-run mode is active. Set API_KEY (OpenAI sk-... or Gemini AIza...) "
+                "Dry-run mode is active. Set API_KEY (OpenAI sk-... or Gemini AIza.../AQ....) "
                 "to query the live OptiBot assistant.\n"
                 "Article URL: https://support.optisigns.com/hc/en-us"
             ),

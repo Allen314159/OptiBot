@@ -1,7 +1,7 @@
 {
-  "run_at": "2026-12-31T07:50:45.516652+00:00",
-  "provider": "dry_run",
-  "store_id": "dry-run:optibot-knowledge-base",
+  "run_at": "2026-12-31T09:42:20.553765+00:00",
+  "provider": "gemini",
+  "store_id": "fileSearchStores/optibotknowledgebase-asxmcsma3j13",
   "assistant_id": null,
   "scraped_count": 54,
   "added": 0,

@@ -16,6 +16,7 @@ from src.state import ArticleState
 logger = logging.getLogger(__name__)
 
 ARTICLE_URL_LINE_RE = re.compile(r"Article URL:\s*(https?://\S+)", re.IGNORECASE)
+ZENDESK_ARTICLE_ID_RE = re.compile(r"/articles/(\d+)")
 
 
 def _extract_article_urls(text: str) -> list[str]:
@@ -27,9 +28,43 @@ def _extract_article_urls(text: str) -> list[str]:
     return seen
 
 
+def _extract_grounding_urls(response: Any, limit: int = 3) -> list[str]:
+    """Extract unique article html_url values from Gemini File Search grounding metadata."""
+    seen: list[str] = []
+    candidates = getattr(response, "candidates", None) or []
+    for candidate in candidates:
+        metadata = getattr(candidate, "grounding_metadata", None)
+        chunks = getattr(metadata, "grounding_chunks", None) or []
+        for chunk in chunks:
+            ctx = getattr(chunk, "retrieved_context", None)
+            if ctx is None:
+                continue
+            parsed = _parse_metadata_list(getattr(ctx, "custom_metadata", None))
+            url = parsed.get("html_url")
+            if isinstance(url, str) and url.startswith(("http://", "https://")) and url not in seen:
+                seen.append(url)
+                if len(seen) >= limit:
+                    return seen
+    return seen
+
+
+def _resolve_article_id(meta: dict[str, Any]) -> int | None:
+    """Resolve lossless article_id (string_value or html_url) before float32 numeric_value."""
+    raw_id = meta.get("article_id")
+    if isinstance(raw_id, str) and raw_id.isdigit():
+        return int(raw_id)
+    html_url = str(meta.get("html_url", ""))
+    match = ZENDESK_ARTICLE_ID_RE.search(html_url)
+    if match:
+        return int(match.group(1))
+    if isinstance(raw_id, (int, float)):
+        return int(raw_id)
+    return None
+
+
 def _build_gemini_metadata(article: CleanedArticle, content_hash: str) -> list[dict[str, Any]]:
     return [
-        {"key": "article_id", "numeric_value": article.article_id},
+        {"key": "article_id", "string_value": str(article.article_id)},
         {"key": "slug", "string_value": article.slug[:256]},
         {"key": "filename", "string_value": article.filename[:256]},
         {"key": "html_url", "string_value": article.html_url[:256]},
@@ -67,7 +102,7 @@ class GeminiProvider(VectorStoreProvider):
     def __init__(
         self,
         api_key: str,
-        model: str = "gemini-2.5-flash",
+        model: str = "gemini-3.5-flash-lite",
         client: Any | None = None,
         poll_interval_seconds: float = 2.0,
         poll_timeout_seconds: float = 180.0,
@@ -113,14 +148,14 @@ class GeminiProvider(VectorStoreProvider):
 
         for doc in docs:
             meta = _parse_metadata_list(getattr(doc, "custom_metadata", None))
-            article_id = meta.get("article_id")
+            article_id = _resolve_article_id(meta)
             content_hash = meta.get("content_hash")
             if article_id is None or not content_hash:
                 continue
             doc_name = str(getattr(doc, "name", ""))
             records.append(
                 RemoteRecord(
-                    article_id=int(article_id),
+                    article_id=article_id,
                     slug=str(meta.get("slug", "")),
                     filename=str(meta.get("filename", getattr(doc, "display_name", ""))),
                     html_url=str(meta.get("html_url", "")),
@@ -204,10 +239,17 @@ class GeminiProvider(VectorStoreProvider):
             ),
         )
         text = (getattr(response, "text", None) or "").strip()
+        citations = _extract_article_urls(text)
+        if not citations:
+            grounded = _extract_grounding_urls(response, limit=3)
+            if grounded:
+                citation_block = "\n".join(f"Article URL: {url}" for url in grounded)
+                text = f"{text}\n\n{citation_block}" if text else citation_block
+                citations = grounded
         return AssistantAnswer(
             provider=self.name,
             model=self.model,
             question=question,
             text=text,
-            citations=_extract_article_urls(text),
+            citations=citations,
         )

@@ -45,7 +45,7 @@ def detect_provider(api_key: str, explicit_provider: str | None = None, dry_run:
         return normalized
 
     key = api_key.strip()
-    if key.startswith("AIza"):
+    if key.startswith(("AIza", "AQ.")):
         return "gemini"
     if key.startswith("sk-"):
         return "openai"
@@ -98,7 +98,7 @@ class Settings:
     vector_store_id: str | None = None
     openai_assistant_id: str | None = None
     openai_model: str = "gpt-4o-mini"
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     chunk_config: ChunkConfig = field(default_factory=ChunkConfig)
     ensure_assistant: bool = False
     system_prompt: str = SYSTEM_PROMPT
@@ -177,7 +177,7 @@ def load_settings(
         vector_store_id=(os.getenv("VECTOR_STORE_ID") or "").strip() or None,
         openai_assistant_id=(os.getenv("OPENAI_ASSISTANT_ID") or "").strip() or None,
         openai_model=(os.getenv("OPENAI_MODEL") or "gpt-4o-mini").strip(),
-        gemini_model=(os.getenv("GEMINI_MODEL") or "gemini-2.5-flash").strip(),
+        gemini_model=(os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite").strip(),
         chunk_config=chunk_config,
         ensure_assistant=(
             False if ensure_assistant_override is None else ensure_assistant_override

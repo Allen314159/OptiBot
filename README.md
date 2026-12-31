@@ -13,7 +13,7 @@ Daily Zendesk Help Center scraper, HTML-to-Markdown normalizer, and delta-sync u
    - **Gemini File Search Stores**: `white_space_config`, `400` words max (validated `<= 512`), `80` words overlap — matches Gemini's whitespace word semantics while keeping procedure steps intact.
    - Local chunk counts are estimated and logged alongside `files_embedded`.
 4. **Delta Sync (`src/state.py`)**: SHA-256 hashes normalized Markdown. Tracks `added`, `updated` (deletes stale remote doc then uploads new), and `skipped`. If `data/manifest.json` is absent or belongs to another store/provider (e.g., fresh container run), state is bootstrapped from remote store metadata.
-5. **Assistant (`src/config.py`, `src/assistant.py`)**: Uses the verbatim OptiBot system prompt (`<= 5` bullets, up to `3` `Article URL:` lines). Auto-detects provider from `API_KEY` prefix (`sk-` -> OpenAI, `AIza` -> Gemini).
+5. **Assistant (`src/config.py`, `src/assistant.py`)**: Uses the verbatim OptiBot system prompt (`<= 5` bullets, up to `3` `Article URL:` lines). Auto-detects provider from `API_KEY` prefix (`sk-` -> OpenAI, `AIza`/`AQ.` -> Gemini).
 
 ## Setup
 
@@ -62,4 +62,4 @@ ruff check .
 
 ![OptiBot sanity check](docs/assistant-screenshot.png)
 
-*Set `API_KEY` and run `python scripts/sanity_check.py` (or screenshot Playground/AI Studio) to replace with a live assistant reply showing cited `Article URL:` lines.*
+*Live Gemini (`gemini-3.5-flash-lite`) reply grounded in `fileSearchStores/optibotknowledgebase-asxmcsma3j13` (54 articles, 256 estimated chunks).*

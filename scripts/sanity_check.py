@@ -45,12 +45,14 @@ def render_screenshot(answer: AssistantAnswer, output_path: Path) -> Path:
     body_font = _load_font(17, bold=False)
 
     q_lines = textwrap.wrap(answer.question, width=wrap_chars) or [answer.question]
-    a_lines: list[str] = []
+    a_lines: list[tuple[str, bool]] = []
     for raw_line in answer.text.splitlines():
         if not raw_line.strip():
-            a_lines.append("")
+            a_lines.append(("", False))
         else:
-            a_lines.extend(textwrap.wrap(raw_line, width=wrap_chars) or [raw_line])
+            is_citation = raw_line.lstrip().lower().startswith("article url:")
+            wrapped = textwrap.wrap(raw_line, width=wrap_chars) or [raw_line]
+            a_lines.extend((segment, is_citation) for segment in wrapped)
 
     line_h = 26
     q_box_h = 56 + len(q_lines) * line_h
@@ -96,8 +98,8 @@ def render_screenshot(answer: AssistantAnswer, output_path: Path) -> Path:
     )
     draw.text((padding + 20, y + 16), "OPTIBOT", font=label_font, fill=(17, 118, 84))
     ay = y + 42
-    for line in a_lines:
-        color = (22, 92, 178) if line.startswith("Article URL:") else (30, 36, 46)
+    for line, is_citation in a_lines:
+        color = (22, 92, 178) if is_citation else (30, 36, 46)
         draw.text((padding + 20, ay), line, font=body_font, fill=color)
         ay += line_h
 
